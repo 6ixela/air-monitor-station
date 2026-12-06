@@ -12,7 +12,6 @@
 #include <stddef.h>
 #include <string.h>
 #include "esp_system.h"
-#include "esp_partition.h"
 #include "nvs_flash.h"
 #include "esp_event.h"
 #include "esp_netif.h"
@@ -20,9 +19,6 @@
 
 #include "esp_log.h"
 #include "mqtt_client.h"
-#include "esp_tls.h"
-#include "esp_ota_ops.h"
-#include <sys/param.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -171,20 +167,20 @@ void app_main(void)
      * Read "Establishing Wi-Fi or Ethernet Connection" section in
      * examples/protocols/README.md for more information about this function.
      */
-    // ESP_ERROR_CHECK(example_connect());
+    ESP_ERROR_CHECK(example_connect());
 
     i2c_master_init();
     set_ens160_opmode();
-    // compensate_temp_hum();
+    compensate_temp_hum();  // Enable temperature/humidity compensation for accurate ENS160 readings
 
+    mqtt_app_start();  // Start MQTT client (will create publish task on connect)
+
+    /* Main loop - keep the task alive and log sensor data periodically */
     ens160_data_t *data;
-    while (1)
-    {
-        /* code */
+    while (1) {
         data = get_sensor_data();
-        printf("ENS160 Data: Status=%d, Humidity=%.2f, Temperature=%.2f, AQI=%d, eCO2=%d, TVOC=%d\n",
+        ESP_LOGI(TAG, "ENS160 Data: Status=%d, Humidity=%.2f, Temperature=%.2f, AQI=%d, eCO2=%d, TVOC=%d",
                data->status, data->hum, data->temp, data->aqi, data->eco2, data->tvoc);
-        vTaskDelay(10000 / portTICK_PERIOD_MS); // Publish every 10 seconds
+        vTaskDelay(30000 / portTICK_PERIOD_MS);  // Log every 30 seconds (MQTT publishes every 10s from task_publish)
     }
-    // mqtt_app_start();
 }
