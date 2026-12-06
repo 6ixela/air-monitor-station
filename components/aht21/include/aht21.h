@@ -1,10 +1,9 @@
 #ifndef AHT21_H
 #define AHT21_H
 
-#include "driver/i2c_master.h"
-#include "esp_log.h"
+#include "driver/i2c.h"
 
-#define ATH_I2C_ADDRESS 0x38
+#define AHT_I2C_ADDRESS 0x38
 #define AHT21_CAL 0xE1
 #define AHT_READ 0x71
 #define AHT_START_MES 0xAC
@@ -37,7 +36,6 @@ typedef struct aht21_data_t
 } aht21_data_t;
 
 void i2c_master_init(void);
-void aht21_init(void);
 esp_err_t aht21_write_data(uint8_t reg_addr, uint8_t *data, size_t len);
 esp_err_t aht21_read_data(uint8_t reg_addr, uint8_t *data, size_t len);
 esp_err_t aht21_send_cmd(uint8_t *data, size_t len);

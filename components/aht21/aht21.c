@@ -113,7 +113,7 @@ esp_err_t aht21_write_data(uint8_t reg_addr, uint8_t *data, size_t len)
 {
     i2c_cmd_handle_t cmd = i2c_cmd_link_create();
     i2c_master_start(cmd);
-    i2c_master_write_byte(cmd, (ATH_I2C_ADDRESS << 1) | I2C_MASTER_WRITE, true);
+    i2c_master_write_byte(cmd, (AHT_I2C_ADDRESS << 1) | I2C_MASTER_WRITE, true);
     i2c_master_write_byte(cmd, reg_addr, true); // Write register address
     i2c_master_write(cmd, data, len, true);     // Write data buffer
     i2c_master_stop(cmd);
@@ -126,7 +126,7 @@ esp_err_t aht21_send_cmd(uint8_t *data, size_t len)
 {
     i2c_cmd_handle_t cmd = i2c_cmd_link_create();
     i2c_master_start(cmd);
-    i2c_master_write_byte(cmd, (ATH_I2C_ADDRESS << 1) | I2C_MASTER_WRITE, true);
+    i2c_master_write_byte(cmd, (AHT_I2C_ADDRESS << 1) | I2C_MASTER_WRITE, true);
     i2c_master_write(cmd, data, len, true);
     i2c_master_stop(cmd);
     esp_err_t result = i2c_master_cmd_begin(I2C_MASTER_NUM, cmd, I2C_MASTER_TIMEOUT_MS / portTICK_PERIOD_MS);
@@ -138,11 +138,10 @@ esp_err_t aht21_read_data(uint8_t reg_addr, uint8_t *data, size_t len)
 {
     i2c_cmd_handle_t cmd = i2c_cmd_link_create();
     i2c_master_start(cmd);
-    i2c_master_write_byte(cmd, (ATH_I2C_ADDRESS << 1) | I2C_MASTER_WRITE, true);
-    // i2c_master_write_byte(cmd, reg_addr, true);
+    i2c_master_write_byte(cmd, (AHT_I2C_ADDRESS << 1) | I2C_MASTER_WRITE, true);
     i2c_master_write_byte(cmd, reg_addr, true);
     i2c_master_start(cmd);
-    i2c_master_write_byte(cmd, (ATH_I2C_ADDRESS << 1) | I2C_MASTER_READ, true);
+    i2c_master_write_byte(cmd, (AHT_I2C_ADDRESS << 1) | I2C_MASTER_READ, true);
     if (len > 1)
     {
         i2c_master_read(cmd, data, len - 1, I2C_MASTER_ACK);

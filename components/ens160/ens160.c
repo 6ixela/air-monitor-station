@@ -62,8 +62,8 @@ esp_err_t ens160_read_data(uint8_t reg_addr, uint8_t *data, size_t len)
 
 void set_ens160_opmode()
 {
-    uint8_t data[1] = {OPMODE_MODE_STANDART};
-    if (ens160_write_data(0x10, data, sizeof(data)) != ESP_OK)
+    uint8_t data[1] = {OPMODE_MODE_STANDARD};
+    if (ens160_write_data(OPMODE, data, sizeof(data)) != ESP_OK)
     {
         ESP_LOGE(TAG, "Failed to write data to ENS160 opmode");
     }
@@ -98,7 +98,7 @@ uint8_t get_ens160_aqi()
         ESP_LOGI(TAG, "AQI :\033[31m[Unhealthy]\033[0m\n");
         break;
     default:
-        ESP_LOGI(TAG, "VALIDITY: Unknown status\n");
+        ESP_LOGI(TAG, "AQI: Unknown status\n");
         break;
     }
     return data[0];
@@ -108,7 +108,7 @@ uint16_t get_ens160_tvoc()
 {
 
     uint8_t data[2];
-    if (ens160_read_data(0x22, data, sizeof(data)) != ESP_OK)
+    if (ens160_read_data(DATA_TVOC, data, sizeof(data)) != ESP_OK)
     {
         ESP_LOGE(TAG, "Failed to read TVOC from ENS160");
         return 0;
@@ -143,7 +143,7 @@ uint16_t get_ens160_tvoc()
 uint16_t get_ens160_eco2()
 {
     uint8_t data[2];
-    if (ens160_read_data(0x24, data, sizeof(data)) != ESP_OK)
+    if (ens160_read_data(DATA_ECO2, data, sizeof(data)) != ESP_OK)
     {
         ESP_LOGE(TAG, "Failed to read eCO2 from ENS160");
         return 0;
@@ -155,9 +155,9 @@ uint16_t get_ens160_eco2()
 }
 
 /**
- * @brief Get the status of the ENS160 sensor.
+ * @brief Get the validity status of the ENS160 sensor.
  *
- * This function reads the status register of the ENS160 sensor and interprets the validity field.
+ * This function reads the status register of the ENS160 sensor and extracts the validity field (bits 2-3).
  * It logs the status to the ESP_LOG system and returns the validity value.
  *
  * @return uint8_t The validity value, which can be one of the following:
@@ -170,7 +170,7 @@ uint16_t get_ens160_eco2()
 uint8_t get_ens160_status()
 {
     uint8_t data[1];
-    if (ens160_read_data(0x20, data, sizeof(data)) != ESP_OK)
+    if (ens160_read_data(DATA_STATUS, data, sizeof(data)) != ESP_OK)
     {
         ESP_LOGE(TAG, "Failed to read data from ENS160");
         return 4; // Return an error code for failed read
@@ -224,7 +224,7 @@ void compensate_temp_hum(void)
         temp_fixed = 0xFFFF;
     }
     uint8_t temp_data[2] = {(uint8_t)(temp_fixed & 0xFF), (uint8_t)((temp_fixed >> 8) & 0xFF)};
-    if (ens160_write_data(0x30, temp_data, sizeof(temp_data)) != ESP_OK)
+    if (ens160_write_data(TEMP_COMP, temp_data, sizeof(temp_data)) != ESP_OK)
     {
         ESP_LOGE(TAG, "Failed to write compensated temperature to ENS160");
         return;
@@ -241,7 +241,7 @@ void compensate_temp_hum(void)
     }
 
     uint8_t hum_data[2] = {(uint8_t)(humidity_fixed & 0xFF), (uint8_t)((humidity_fixed >> 8) & 0xFF)};
-    if (ens160_write_data(0x31, hum_data, sizeof(hum_data)) != ESP_OK)
+    if (ens160_write_data(RH_COMP, hum_data, sizeof(hum_data)) != ESP_OK)
     {
         ESP_LOGE(TAG, "Failed to write compensated humidity to ENS160");
     }
